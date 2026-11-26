@@ -4,7 +4,7 @@
 
 import statistics
 
-user_input = input("entre your numbers with space in between for ex. {2,3,6,8,9} domt put the bractets :")
+user_input = input("entre your numbers with space in between for ex. {2,3,6,8,9} dont put the bractets :")
 print(user_input)
 dataset = list(map(float,user_input.split()))
 mean_value = statistics.mean(dataset)
