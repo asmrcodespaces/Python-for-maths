@@ -24,6 +24,8 @@ Check it worked:
 ```bash
 python --version
 ```
+PS C:\Users\Aniket\Desktop\Python for maths> python --version
+Python 3.14.7
 
 ### 2. Install the libraries
 
