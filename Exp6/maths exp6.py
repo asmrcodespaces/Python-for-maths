@@ -11,32 +11,48 @@
 
 # If you need to calculate complex sample spaces—like drawing 5 specific cards from a deck of 52—you need combinations. The itertools.combinations() tool lets you find or count sample spaces instantly without writing massive manual loops.
 
+#Option 1: Simple and still shows the formulas (recommended for the practical)
 
-from fractions import Fraction
-import math
+import sympy as sp
 
-# Define the absolute constants of a standard deck
-TOTAL_DECK = 52
-CARDS_PER_SUIT = 13
-SUITS_COUNT = 4
-KINGS_IN_DECK = 4
+x, y, z = sp.symbols('x y z')
 
-print("--- Single Draw (Pure Math) ---")
-# Probability of a King: Favorable / Total
-prob_king = Fraction(KINGS_IN_DECK, TOTAL_DECK)
-print(f"Probability of drawing a King: {prob_king} ({float(prob_king):.2%})\n")
+f = x**2 * y + y * z**3
+P, Q, R = x * y**2, y * z**2, z * x**2
 
+grad = [sp.diff(f, v) for v in (x, y, z)]
+div = sp.diff(P, x) + sp.diff(Q, y) + sp.diff(R, z) # type: ignore
+curl = [sp.diff(R, y) - sp.diff(Q, z), # type: ignore
+        sp.diff(P, z) - sp.diff(R, x), # type: ignore
+        sp.diff(Q, x) - sp.diff(P, y)] # type: ignore
 
-print("--- 5-Card Hand Probability (Pure Math) ---")
-# 1. Total possible 5-card hands out of 52 cards (52C5)
-total_hands = math.comb(TOTAL_DECK, 5)
+point = {x: 1, y: 2, z: -1}
+grad_val = [g.subs(point) for g in grad]
+div_val = div.subs(point)
+curl_val = [c.subs(point) for c in curl]
 
-# 2. Let's calculate the probability of getting a "Flush" (5 cards of the same suit)
-# Ways to pick 1 suit out of 4 * Ways to pick 5 cards out of that suit's 13 cards
-favorable_flush_hands = math.comb(SUITS_COUNT, 1) * math.comb(CARDS_PER_SUIT, 5)
+print("Gradient formula  :", grad)
+print("Divergence formula:", div)
+print("Curl formula      :", curl)
+print("\n--- AT POINT (1, 2, -1) ---")
+print("Gradient  :", grad_val)
+print("Divergence:", div_val)
+print("Curl      :", curl_val)
 
-prob_flush = Fraction(favorable_flush_hands, total_hands)
+print("\nSolenoidal  :", "YES" if div_val == 0 else "NO")
+print("Irrotational:", "YES" if all(c == 0 for c in curl_val) else "NO")
 
-print(f"Total sample space size: {total_hands} combinations")
-print(f"Favorable Flush hands:   {favorable_flush_hands} combinations")
-print(f"Probability of a Flush:  {prob_flush} ({float(prob_flush):.4%})")
+#Option 2: Shortest (SymPy's built-in vector module)
+
+from sympy.vector import CoordSys3D, gradient, divergence, curl
+
+N = CoordSys3D('N')
+x, y, z = N.x, N.y, N.z
+
+f = x**2 * y + y * z**3
+F = (x * y**2) * N.i + (y * z**2) * N.j + (z * x**2) * N.k
+
+point = {x: 1, y: 2, z: -1}
+print("Gradient  :", gradient(f).subs(point))
+print("Divergence:", divergence(F).subs(point))
+print("Curl      :", curl(F).subs(point))
